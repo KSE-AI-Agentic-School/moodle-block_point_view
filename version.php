@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_point_view';
-$plugin->version   = 2024041100;
+$plugin->version   = 2025020700;
 $plugin->requires  = 2017051502;
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '2.1 for Moodle 3';
+$plugin->release = '2.3 for Moodle 3';
