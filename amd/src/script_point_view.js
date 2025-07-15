@@ -277,8 +277,10 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
             };
         };
 
+        var $moduleInteractionsToHide = $('#module-' + moduleId + ' .actions');
+
         // Animation sequence to hide reactions preview and show vote interface.
-        var showReactions = function(moduleId) {
+        var showReactions = function() {
             $get(moduleId, '.reactions').removeClass('invisible');
 
             $get(moduleId, '.group_img')
@@ -288,7 +290,7 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
 
             $get(moduleId, '.group_nb').delay(200).hide(300);
 
-            $('#module-' + moduleId + ' .actions').delay(200).hide(300);
+            $moduleInteractionsToHide.delay(200).hide(300);
 
             ['easy', 'better', 'hard'].forEach(function(reaction, index) {
                 var delay = 50 + 150 * index; // Easy: 50, better: 200, hard: 350.
@@ -307,7 +309,7 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
         };
 
         // Animation sequence to hide vote interface and show reaction preview.
-        var hideReactions = function(moduleId) {
+        var hideReactions = function() {
             ['hard', 'better', 'easy'].forEach(function(reaction, index) {
                 var delay = 50 + 250 * index; // Hard: 50, better: 300, easy: 550.
                 $get(moduleId, '.reaction img[data-reactionname="' + reaction + '"]')
@@ -335,7 +337,7 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
 
             $get(moduleId, '.group_nb').delay(600).show(0);
 
-            $('#module-' + moduleId + ' .actions').delay(600).show(300);
+            $moduleInteractionsToHide.delay(600).show(300);
         };
 
         // Setup some timeouts and locks to trigger animations.
@@ -346,13 +348,13 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
         var triggerHideReactions = function() {
             reactionsTimeout = null;
             reactionsVisible = false;
-            hideReactions(moduleId);
+            hideReactions();
         };
 
         var triggerShowReactions = function() {
             groupTimeout = null;
             reactionsVisible = true;
-            showReactions(moduleId);
+            showReactions();
             clearTimeout(reactionsTimeout);
             reactionsTimeout = setTimeout(triggerHideReactions, 2000); // Hide reactions after 2 seconds if mouse is already out.
         };
