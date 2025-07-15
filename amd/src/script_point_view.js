@@ -307,8 +307,13 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
             };
         };
 
+        var $moduleInteractionsToHide = $(
+            '#module-' + moduleId + ' button[data-action="toggle-manual-completion"],' +
+            '#module-' + moduleId + ' .activity-info .automatic-completion-conditions > span.badge:first-of-type,' +
+            '#module-' + moduleId + ' .activity-information [data-region="completionrequirements"]');
+
         // Animation sequence to hide reactions preview and show vote interface.
-        var showReactions = function(moduleId) {
+        var showReactions = function() {
             $get(moduleId, '.reactions').removeClass('invisible');
 
             $get(moduleId, '.group_img')
@@ -318,9 +323,7 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
 
             $get(moduleId, '.group_nb').delay(200).hide(300);
 
-            $('#module-' + moduleId + ' button[data-action="toggle-manual-completion"],' +
-              '#module-' + moduleId + ' .activity-info .automatic-completion-conditions > span.badge:first-of-type,' +
-              '#module-' + moduleId + ' .activity-information [data-region="completionrequirements"]')
+            $moduleInteractionsToHide
             .delay(200).queue(function(next) {
                 // Use opacity transition for a smooth hiding.
                 $(this).css({
@@ -351,7 +354,7 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
         };
 
         // Animation sequence to hide vote interface and show reaction preview.
-        var hideReactions = function(moduleId) {
+        var hideReactions = function() {
             ['hard', 'better', 'easy'].forEach(function(reaction, index) {
                 var delay = 50 + 250 * index; // Hard: 50, better: 300, easy: 550.
                 $get(moduleId, '.reaction img[data-reactionname="' + reaction + '"]')
@@ -379,9 +382,7 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
 
             $get(moduleId, '.group_nb').delay(600).show(0);
 
-            $('#module-' + moduleId + ' button[data-action="toggle-manual-completion"],' +
-              '#module-' + moduleId + ' .activity-info .automatic-completion-conditions > span.badge:first-of-type,' +
-              '#module-' + moduleId + ' .activity-information [data-region="completionrequirements"]')
+            $moduleInteractionsToHide
             .delay(600).queue(function(next) {
                 $(this).removeClass('invisible');
                 // Use opacity transition for a smooth showing back.
@@ -401,13 +402,13 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
         var triggerHideReactions = function() {
             reactionsTimeout = null;
             reactionsVisible = false;
-            hideReactions(moduleId);
+            hideReactions();
         };
 
         var triggerShowReactions = function() {
             groupTimeout = null;
             reactionsVisible = true;
-            showReactions(moduleId);
+            showReactions();
             clearTimeout(reactionsTimeout);
             reactionsTimeout = setTimeout(triggerHideReactions, 2000); // Hide reactions after 2 seconds if mouse is already out.
         };
