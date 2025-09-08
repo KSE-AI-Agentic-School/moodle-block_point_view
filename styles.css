@@ -51,7 +51,7 @@
 /**********************/
 /* Reactions position */
 .block_point_view.reactions-container {
-    z-index: 1;
+    z-index: 3;
     position: relative;
 }
 
@@ -67,6 +67,28 @@
 
 .activity-item.activityinline > .block_point_view.reactions-container {
     right: 21px;
+}
+
+.activity .activity-grid .activity-name-area .block_point_view.reactions-container {
+    bottom: 1.7em;
+    right: -.7em;
+}
+.activity .activity-grid .activity-name-area .block_point_view.reactions-container.lastofline {
+    right: 2em;
+}
+.subsection .activity .activity-grid .activity-name-area .block_point_view.reactions-container.lastofline {
+    right: 2.5em;
+}
+.format-tiles .activity .activity-grid .activity-name-area .block_point_view.reactions-container.lastofline {
+    right: 2.3em;
+}
+.format-tiles .subsection .activity .activity-grid .activity-name-area .block_point_view.reactions-container.lastofline {
+    right: 2.8em;
+}
+.activity.modtype_label .activity-grid .block_point_view.reactions-container {
+    bottom: -.3em;
+    align-self: start;
+    right: 1.5em;
 }
 
 .block_point_view.reactions-container + .description .activity-altcontent {

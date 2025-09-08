@@ -28,67 +28,75 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
         call();
 
         // The following listener is needed for the Tiles course format, where sections are loaded on demand.
-        $(document).ajaxComplete(function(event, xhr, settings) {
-            if (typeof (settings.data) !== 'string') {
-                return;
-            }
-            try {
-                var data = JSON.parse(settings.data);
-                if (data.length == 0 || typeof (data[0].methodname) === 'undefined') {
-                    return;
-                }
-                if (data[0].methodname == 'format_tiles_get_single_section_page_html' // Tile load.
-                    || data[0].methodname == 'format_tiles_log_tile_click') { // Tile load, cached.
-                    call();
-                }
-            } catch (e) {
-                // Something went wrong, it may not even be JSON. It is fine, this means it was not the call we were expecting.
-                return;
-            }
-        });
+        if (document.body.classList.contains('format-tiles')) {
+            MutationObserver = window.MutationObserver || window.WebKitMutationObserver;
+            (new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    mutation.addedNodes.forEach(function(addedNode) {
+                        if (addedNode.nodeType === Node.TEXT_NODE) {
+                            return;
+                        }
+                        if ((addedNode.id || '').startsWith('module-')) {
+                            call(addedNode.parentElement);
+                        } else if (addedNode.querySelector(('[id^=module-]'))) {
+                            call(addedNode);
+                        }
+                    });
+                });
+            })).observe(document.querySelector('.course-content'), {
+                childList: true,
+                subtree: true,
+            });
+        }
     }
 
     /**
      * Set up difficulty tracks on course modules.
+     * @param {Element} root DOM element in which to restrict the search for modules.
      * @param {Array} difficultyLevels Array of difficulty tracks, one entry for each course module.
      * @param {Array} trackColors Tracks colors, from block plugin configuration.
      * @param {Number|null} cmid The course module ID, if this page is a module view.
      */
-    function setUpDifficultyTracks(difficultyLevels, trackColors, cmid) {
+    function setUpDifficultyTracks(root, difficultyLevels, trackColors, cmid) {
         difficultyLevels.forEach(function(module) {
+            var moduleRoot = root.querySelector('#module-' + module.id);
+            if (!moduleRoot && module.cmid !== cmid) { // The module is not present there.
+                return;
+            }
             var difficultyLevel = parseInt(module.difficultyLevel);
             var title = '';
             if (difficultyLevel > 0) {
-                var track = ['greentrack', 'bluetrack', 'redtrack', 'blacktrack'][difficultyLevel - 1];
-                title = M.util.get_string(track, 'block_point_view');
+                var tracklabel = ['greentrack', 'bluetrack', 'redtrack', 'blacktrack'][difficultyLevel - 1];
+                title = M.util.get_string(tracklabel, 'block_point_view');
             }
-            var $track = $('<div>', {
-                'class': 'block_point_view track',
-                'title': title,
-                'style': 'background-color: ' + trackColors[difficultyLevel] + ';'
-            });
+            var track = document.createElement('div');
+            track.title = title;
+            track.classList.add('block_point_view', 'track');
+            track.style.backgroundColor = trackColors[difficultyLevel];
             // Decide where to put the track.
-            var $container = $('#module-' + module.id + ' .activitytitle');
-            if ($container.closest('.activity-grid').length) {
+            var container = moduleRoot.querySelector('.activitytitle');
+            if (container && container.closest('.activity-grid')) {
                 // Moodle 4.3+.
-                $container = $container.closest('.activity-grid');
+                container = container.closest('.activity-grid');
             }
-            if ($container.length === 0) {
+            if (!container) {
                 // This seems to be a label.
-                $container = $('#module-' + module.id + ' .activity-item .description,' +
-                                '#module-' + module.id + ' .activity-item .activity-altcontent').first();
+                container = moduleRoot.querySelector('.activity-item .description, .activity-item .activity-altcontent');
             }
 
             // Add the track.
-            if ($container.find('.block_point_view.track').length === 0) {
-                $container.prepend($track);
+            if (!container.querySelector('.block_point_view.track')) {
+                // If there is indentation, move the track after it.
+                if (container.querySelector('.mod-indent')) {
+                    container.insertBefore(track, container.querySelector('.mod-indent').nextSibling);
+                } else {
+                    container.prepend(track);
+                }
             }
-            // If there is indentation, move the track after it.
-            $container.find('.mod-indent').after($track);
 
             if (cmid === module.id) {
                 // This is a module page, add the track to the title.
-                $('.page-context-header').prepend($track);
+                document.querySelector('.page-context-header').prepend(track);
             }
         });
     }
@@ -122,16 +130,22 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
 
     /**
      * Set up difficulty tracks on course modules.
+     * @param {Element} root DOM element in which to restrict the search for modules.
      * @param {Number} courseId Course ID.
      * @param {Array} modulesWithReactions Array of reactions state, one entry for each course module with reactions enabled.
      * @param {String} reactionsHtml HTML fragment for reactions.
      * @param {Array} pixSrc Array of pictures sources for group images.
      * @param {Number|null} cmid The course module ID, if this page is a module view.
      */
-    function setUpReactions(courseId, modulesWithReactions, reactionsHtml, pixSrc, cmid) {
+    function setUpReactions(root, courseId, modulesWithReactions, reactionsHtml, pixSrc, cmid) {
         // For each selected module, create a reaction zone.
         modulesWithReactions.forEach(function(module) {
             var moduleId = parseInt(module.cmid);
+            var moduleRoot = root.querySelector('#module-' + moduleId);
+            if (!moduleRoot && module.cmid !== cmid) { // The module is not present there.
+                return;
+            }
+
             var uservote = parseInt(module.uservote);
 
             // Initialise reactionVotedArray.
@@ -144,13 +158,24 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
                 .prepend('<div class="activity-instance">');
             }
 
-            if ($('#module-' + moduleId).length === 1 && $get(moduleId).length === 0) {
+            if ($get(moduleId).length === 0) {
 
                 // Add the reaction zone to the module.
-                var $module = $('#module-' + moduleId);
+                var $module = $(moduleRoot);
                 if ($module.is('.modtype_label')) {
                     // Label.
-                    $module.find('.description, .activity-grid').first().before(reactionsHtml);
+                    if ($module.find('.activity-grid').is('.noname-grid') && $module.find('.activity-altcontent').length) {
+                        $module.find('.activity-altcontent').css('display', 'flex').append(reactionsHtml);
+                    } else {
+                        $module.find('.description, .activity-grid').first().before(reactionsHtml);
+                    }
+                } else if ($module.find('.activity-name-area').length) {
+                    // Moodle 4.5+.
+                    var $reactions = $(reactionsHtml);
+                    if (!$module.find('.activity-groupmode-info, .activity-completion').length) {
+                        $reactions.addClass('lastofline');
+                    }
+                    $module.find('.activity-name-area').append($reactions);
                 } else if ($module.find('.tiles-activity-container').length) {
                     // Tiles format.
                     $module.find('.tiles-activity-container').after(reactionsHtml);
@@ -310,7 +335,9 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
         var $moduleInteractionsToHide = $(
             '#module-' + moduleId + ' button[data-action="toggle-manual-completion"],' +
             '#module-' + moduleId + ' .activity-info .automatic-completion-conditions > span.badge:first-of-type,' +
-            '#module-' + moduleId + ' .activity-information [data-region="completionrequirements"]');
+            '#module-' + moduleId + ' .activity-information [data-region="completionrequirements"],' +
+            '#module-' + moduleId + ' .activity-grid > .activity-completion,' +
+            '#module-' + moduleId + ' .activity-groupmode-info');
 
         // Animation sequence to hide reactions preview and show vote interface.
         var showReactions = function() {
@@ -454,7 +481,7 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
             // Wait that the DOM is fully loaded.
             $(function() {
 
-                var blockData = $('.block_point_view[data-blockdata]').data('blockdata');
+                var data = $('.block_point_view[data-blockdata]').data('blockdata');
 
                 var cmid = null; // If this page is a course module view, retrieve the module ID.
                 document.body.classList.forEach(function(bodyClass) {
@@ -462,9 +489,12 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
                     cmid = matches ? matches[1] : cmid;
                 });
 
-                callOnModulesListLoad(function() {
-                    setUpDifficultyTracks(blockData.difficultylevels, blockData.trackcolors, cmid);
-                    setUpReactions(courseId, blockData.moduleswithreactions, blockData.reactionstemplate, blockData.pix, cmid);
+                callOnModulesListLoad(function(root) {
+                    if (typeof root === 'undefined') {
+                        root = document.body;
+                    }
+                    setUpDifficultyTracks(root, data.difficultylevels, data.trackcolors, cmid);
+                    setUpReactions(root, courseId, data.moduleswithreactions, data.reactionstemplate, data.pix, cmid);
                 });
 
             });
