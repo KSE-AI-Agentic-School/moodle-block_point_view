@@ -63,30 +63,29 @@ class block_point_view_external extends external_api {
     public static function update_db(string $func, int $courseid, int $cmid, int $vote) {
         global $DB, $USER;
 
-        $params = self::validate_parameters(self::update_db_parameters(), [
+        [ $func, $courseid, $cmid, $vote ] = self::validate_parameters(self::update_db_parameters(), [
                 'func' => $func,
                 'courseid' => $courseid,
                 'cmid' => $cmid,
                 'vote' => $vote,
-            ]
-        );
+        ]);
 
         $table = 'block_point_view';
-
         $coursecontext = context_course::instance($courseid);
 
-        switch ($params['func']) {
+        switch ($func) {
             case 'update':
-
-                $blockrecord = $DB->get_record('block_instances',
-                        [ 'blockname' => 'point_view', 'parentcontextid' => $coursecontext->id ], '*', MUST_EXIST);
+                $blockrecord = $DB->get_record('block_instances', [
+                        'blockname' => 'point_view',
+                        'parentcontextid' => $coursecontext->id,
+                ], '*', MUST_EXIST);
                 $blockinstance = block_instance('point_view', $blockrecord);
 
                 $canreact = isset($blockinstance->config->enable_point_views)
                         && $blockinstance->config->enable_point_views
-                        && isset($blockinstance->config->{'moduleselectm' . $params['cmid']})
-                        && $blockinstance->config->{'moduleselectm' . $params['cmid']}
-                        && get_fast_modinfo($params['courseid'], $USER->id)->cms[$params['cmid']]->uservisible
+                        && isset($blockinstance->config->{'moduleselectm' . $cmid})
+                        && $blockinstance->config->{'moduleselectm' . $cmid}
+                        && get_fast_modinfo($courseid, $USER->id)->cms[$cmid]->uservisible
                         && has_capability('block/point_view:addreaction', $blockinstance->context, $USER->id);
 
                 if (!$canreact) {
@@ -95,21 +94,21 @@ class block_point_view_external extends external_api {
 
                 $dbparams = [
                         'userid' => $USER->id,
-                        'courseid' => $params['courseid'],
-                        'cmid' => $params['cmid'],
+                        'courseid' => $courseid,
+                        'cmid' => $cmid,
                 ];
 
-                if ($params['vote'] === 0) {
+                if ($vote === 0) {
                     $DB->delete_records($table, $dbparams);
                     $eventclass = '\block_point_view\event\reaction_removed';
                 } else {
                     $currentvote = $DB->get_record($table, $dbparams);
                     if ($currentvote === false) {
-                        $dbparams['vote'] = $params['vote'];
+                        $dbparams['vote'] = $vote;
                         $DB->insert_record($table, $dbparams);
                         $eventclass = '\block_point_view\event\reaction_added';
                     } else {
-                        $currentvote->vote = $params['vote'];
+                        $currentvote->vote = $vote;
                         $DB->update_record($table, $currentvote);
                         $eventclass = '\block_point_view\event\reaction_updated';
                     }
@@ -117,7 +116,7 @@ class block_point_view_external extends external_api {
 
                 $event = $eventclass::create([
                         'relateduserid' => $USER->id,
-                        'other' => [ 'blockid' => $blockrecord->id, 'cmid' => $params['cmid'] ],
+                        'other' => [ 'blockid' => $blockrecord->id, 'cmid' => $cmid ],
                         'context' => $coursecontext,
                 ]);
                 $event->trigger();
@@ -126,26 +125,25 @@ class block_point_view_external extends external_api {
             case 'reset':
                 // Reset all reactions of course or module.
                 require_capability('moodle/site:manageblocks', $coursecontext);
-                if ($params['cmid'] == 0) {
+                if ($cmid == 0) {
                     // Delete for all the course.
-                    $DB->delete_records($table, [ 'courseid' => $params['courseid'] ]);
+                    $DB->delete_records($table, [ 'courseid' => $courseid ]);
                 } else {
                     // Delete only for a module.
-                    $DB->delete_records($table, [ 'courseid' => $params['courseid'], 'cmid' => $params['cmid'] ]);
+                    $DB->delete_records($table, [ 'courseid' => $courseid, 'cmid' => $cmid ]);
                 }
                 break;
             case 'cleanup':
                 // Cleanup reactions of users no longer enrolled in course.
                 require_capability('moodle/site:manageblocks', $coursecontext);
                 $users = get_enrolled_users($coursecontext, '', 0, 'u.id');
-                list($notin, $sqlparams) = $DB->get_in_or_equal(array_column($users, 'id'), SQL_PARAMS_QM, '', false);
-                $sqlparams[] = $params['courseid'];
+                [ $notin, $sqlparams ] = $DB->get_in_or_equal(array_column($users, 'id'), SQL_PARAMS_QM, '', false);
+                $sqlparams[] = $courseid;
                 $DB->delete_records_select($table, "userid $notin AND courseid = ?", $sqlparams);
                 break;
             default:
                 break;
         }
-
         return '';
     }
 
@@ -158,18 +156,15 @@ class block_point_view_external extends external_api {
         return new external_value(PARAM_TEXT, 'Log message');
     }
 
-
     /**
      * Parameters definition for delete_custom_pix.
      */
     public static function delete_custom_pix_parameters() {
-        return new external_function_parameters(
-                [
-                        'contextid' => new external_value(PARAM_INT, 'id of context', VALUE_REQUIRED),
-                        'courseid' => new external_value(PARAM_INT, 'id of course', VALUE_REQUIRED),
-                        'draftitemid' => new external_value(PARAM_INT, 'id of draft file area', VALUE_REQUIRED),
-                ]
-        );
+        return new external_function_parameters([
+                'contextid' => new external_value(PARAM_INT, 'id of context', VALUE_REQUIRED),
+                'courseid' => new external_value(PARAM_INT, 'id of course', VALUE_REQUIRED),
+                'draftitemid' => new external_value(PARAM_INT, 'id of draft file area', VALUE_REQUIRED),
+        ]);
     }
 
     /**
@@ -182,7 +177,16 @@ class block_point_view_external extends external_api {
      */
     public static function delete_custom_pix($contextid, $courseid, $draftitemid) {
         global $USER;
+        [ $contextid, $courseid, $draftitemid ] = self::validate_parameters(self::delete_custom_pix_parameters(), [
+                'contextid' => $contextid,
+                'courseid' => $courseid,
+                'draftitemid' => $draftitemid,
+        ]);
         require_capability('moodle/site:manageblocks', context_course::instance($courseid));
+        $enclosingcoursecontext = context::instance_by_id($contextid)->get_course_context();
+        if ($enclosingcoursecontext === null || $enclosingcoursecontext->instanceid != $courseid) {
+            throw new moodle_exception('invalidcontext', 'error');
+        }
         $fs = get_file_storage();
         $success = $fs->delete_area_files($contextid, 'block_point_view', 'point_views_pix');
         $success = $success && $fs->delete_area_files(context_user::instance($USER->id)->id, 'user', 'draft', $draftitemid);

@@ -104,7 +104,7 @@ function block_point_view_pluginfile($course, $bi, $context, $filearea, $args, $
  */
 function block_point_view_supports($feature) {
     switch($feature) {
-        case FEATURE_BACKUP_MOODLE2 :
+        case FEATURE_BACKUP_MOODLE2:
             return true;
         default:
             return null;
@@ -127,8 +127,11 @@ function block_point_view_global_db_replace($search, $replace) {
         $config = unserialize(base64_decode($instance->configdata));
         if (isset($config->text) && is_string($config->text)) {
             $config->text = str_replace($search, $replace, $config->text);
-            $DB->update_record('block_instances', ['id' => $instance->id,
-                'configdata' => base64_encode(serialize($config)), 'timemodified' => time()]);
+            $DB->update_record('block_instances', [
+                    'id' => $instance->id,
+                    'configdata' => base64_encode(serialize($config)),
+                    'timemodified' => time(),
+            ]);
         }
     }
     $instances->close();

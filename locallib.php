@@ -39,8 +39,12 @@ function block_point_view_check_instance($instanceorid, $context, $errorcontext 
         $blockrecord = $DB->get_record('block_instances', [ 'id' => $instanceorid ]);
     }
     if ($blockrecord === false || $blockrecord->parentcontextid != $context->id || $blockrecord->blockname != 'point_view') {
-        throw new moodle_exception('invalidblockinstance', 'error', $errorurl,
-                $errorcontext . ' / ' . get_string('pluginname', 'block_point_view'));
+        throw new moodle_exception(
+            'invalidblockinstance',
+            'error',
+            $errorurl,
+            $errorcontext . ' / ' . get_string('pluginname', 'block_point_view')
+        );
     }
 }
 
@@ -59,7 +63,6 @@ function block_point_view_pix_url($contextid, $filearea, $file) {
     } else {
         return false;
     }
-
 }
 
 /**
@@ -98,9 +101,11 @@ function block_point_view_get_current_pix($blockinstance, $subset = null) {
         if (isset($blockinstance->config->pixselect) && $blockinstance->config->pixselect == 'custom') {
             $pix[$file] = block_point_view_pix_url($blockinstance->context->id, 'point_views_pix', $file);
         }
-        if (!$pix[$file]
-                && get_config('block_point_view', 'enable_pix_admin')
-                && (!isset($blockinstance->config->pixselect) || $blockinstance->config->pixselect != 'default')) {
+        if (
+            !$pix[$file]
+            && get_config('block_point_view', 'enable_pix_admin')
+            && (!isset($blockinstance->config->pixselect) || $blockinstance->config->pixselect != 'default')
+        ) {
             $pix[$file] = block_point_view_pix_url(1, 'point_views_pix_admin', $file);
         }
         if (!$pix[$file]) {
@@ -119,9 +124,9 @@ function block_point_view_get_current_pix($blockinstance, $subset = null) {
  * @return string Current reaction text.
  */
 function block_point_view_get_reaction_text($blockinstance, $reaction) {
-    return format_string((isset($blockinstance->config->{'pix_text_' . $reaction})) ?
-            $blockinstance->config->{'pix_text_' . $reaction}
-            : get_string('defaulttext' . $reaction, 'block_point_view'));
+    return format_string(
+        $blockinstance->config->{'pix_text_' . $reaction} ?? get_string('defaulttext' . $reaction, 'block_point_view')
+    );
 }
 
 /**
@@ -132,31 +137,19 @@ function block_point_view_get_reaction_text($blockinstance, $reaction) {
  * @return array Difficulty settings for every course module. One entry for each module, empty array if difficulty tracks disabled.
  */
 function block_point_view_get_difficulty_levels($blockinstance, $courseid) {
-
     // If difficulty tracks are disabled, do not put any track.
-    if (!isset($blockinstance->config->enable_difficultytracks)
-            || !$blockinstance->config->enable_difficultytracks) {
+    if (empty($blockinstance->config->enable_difficultytracks)) {
         return [];
     }
 
-    $cms = get_fast_modinfo($courseid, -1)->cms;
-
     $difficultylevels = [];
-
     // Loop through modules.
-    foreach ($cms as $cm) {
-        if (isset($blockinstance->config->{'difficulty_' . $cm->id})) {
-            $difficulty = $blockinstance->config->{'difficulty_' . $cm->id};
-        } else {
-            $difficulty = 0;
-        }
-
+    foreach (get_fast_modinfo($courseid, -1)->cms as $cm) {
         $difficultylevels[] = [
                 'id' => $cm->id,
-                'difficultyLevel' => $difficulty,
+                'difficultyLevel' => $blockinstance->config->{'difficulty_' . $cm->id} ?? 0,
         ];
     }
-
     return $difficultylevels;
 }
 
@@ -170,18 +163,17 @@ function block_point_view_get_difficulty_levels($blockinstance, $courseid) {
  */
 function block_point_view_get_modules_with_reactions($blockinstance, $userid, $courseid) {
     global $DB;
-
-    if (empty($blockinstance->config->enable_point_views)
-            || !has_capability('block/point_view:addreaction', $blockinstance->context, $userid)) {
+    if (
+        empty($blockinstance->config->enable_point_views)
+        || !has_capability('block/point_view:addreaction', $blockinstance->context, $userid)
+    ) {
         return [];
     }
 
     $cms = get_fast_modinfo($courseid, $userid)->cms;
     $moduleswithreactions = [];
     foreach ($cms as $cm) {
-        if (isset($blockinstance->config->{'moduleselectm' . $cm->id})
-        && $blockinstance->config->{'moduleselectm' . $cm->id} > 0
-        && $cm->uservisible) {
+        if (!empty($blockinstance->config->{'moduleselectm' . $cm->id}) && $cm->uservisible) {
             $moduleswithreactions[] = $cm->id;
         }
     }
@@ -190,20 +182,19 @@ function block_point_view_get_modules_with_reactions($blockinstance, $userid, $c
         return [];
     }
 
-    list($insql, $inparams) = $DB->get_in_or_equal($moduleswithreactions, SQL_PARAMS_NAMED);
-
-    $params = array_merge($inparams, [ 'userid' => $userid, 'courseid' => $courseid ]);
-
-    if (isset($blockinstance->config->show_other_users_reactions)
-            && !$blockinstance->config->show_other_users_reactions
-            && !has_capability('block/point_view:access_overview', $blockinstance->context)) {
-
+    [ $insql, $inparams ] = $DB->get_in_or_equal($moduleswithreactions, SQL_PARAMS_NAMED);
+    if (
+        isset($blockinstance->config->show_other_users_reactions)
+        && !$blockinstance->config->show_other_users_reactions
+        && !has_capability('block/point_view:access_overview', $blockinstance->context)
+    ) {
         $sql = 'SELECT cm.id as cmid, COALESCE(bpv.vote, 0) as uservote
-            FROM {course_modules} cm
-            LEFT JOIN (SELECT cmid, vote FROM {block_point_view} WHERE userid = :userid) bpv ON bpv.cmid = cm.id
-            WHERE cm.course = :courseid AND cm.id ' . $insql . '
-            GROUP BY cm.id, bpv.vote';
+                  FROM {course_modules} cm
+             LEFT JOIN (SELECT cmid, vote FROM {block_point_view} WHERE userid = :userid) bpv ON bpv.cmid = cm.id
+                 WHERE cm.course = :courseid AND cm.id ' . $insql . '
+              GROUP BY cm.id, bpv.vote';
 
+        $params = array_merge($inparams, [ 'userid' => $userid, 'courseid' => $courseid ]);
         $result = array_values($DB->get_records_sql($sql, $params));
         foreach ($result as &$cmrow) {
             $cmrow->totaleasy = $cmrow->uservote == 1 ? 1 : 0;
@@ -213,27 +204,24 @@ function block_point_view_get_modules_with_reactions($blockinstance, $userid, $c
         return $result;
     } else {
         $sql = 'SELECT cm.id as cmid,
-            COALESCE(tableeasy.totaleasy, 0) as totaleasy,
-            COALESCE(tablebetter.totalbetter, 0) as totalbetter,
-            COALESCE(tablehard.totalhard, 0) as totalhard,
-            COALESCE(tableuser.vote, 0) as uservote
-            FROM {course_modules} cm
-            LEFT JOIN (SELECT cmid, COUNT(vote) as totaleasy FROM {block_point_view}
-                    WHERE vote = 1 GROUP BY cmid) as tableeasy ON tableeasy.cmid = cm.id
-            LEFT JOIN (SELECT cmid, COUNT(vote) as totalbetter FROM {block_point_view}
-                    WHERE vote = 2 GROUP BY cmid) as tablebetter ON tablebetter.cmid = cm.id
-            LEFT JOIN (SELECT cmid, COUNT(vote) as totalhard FROM {block_point_view}
-                    WHERE vote = 3 GROUP BY cmid) as tablehard ON tablehard.cmid = cm.id
-            LEFT JOIN (SELECT cmid, vote FROM {block_point_view}
-                    WHERE userid = :userid) AS tableuser ON tableuser.cmid = cm.id
-            WHERE cm.id ' . $insql . '
-            AND cm.course = :courseid
-            GROUP BY cm.id, tableeasy.totaleasy, tablebetter.totalbetter, tablehard.totalhard, tableuser.vote';
+                       COALESCE(tableeasy.totaleasy, 0) as totaleasy,
+                       COALESCE(tablebetter.totalbetter, 0) as totalbetter,
+                       COALESCE(tablehard.totalhard, 0) as totalhard,
+                       COALESCE(tableuser.vote, 0) as uservote
+                  FROM {course_modules} cm
+             LEFT JOIN (SELECT cmid, COUNT(vote) as totaleasy FROM {block_point_view}
+                        WHERE vote = 1 GROUP BY cmid) as tableeasy ON tableeasy.cmid = cm.id
+             LEFT JOIN (SELECT cmid, COUNT(vote) as totalbetter FROM {block_point_view}
+                        WHERE vote = 2 GROUP BY cmid) as tablebetter ON tablebetter.cmid = cm.id
+             LEFT JOIN (SELECT cmid, COUNT(vote) as totalhard FROM {block_point_view}
+                        WHERE vote = 3 GROUP BY cmid) as tablehard ON tablehard.cmid = cm.id
+             LEFT JOIN (SELECT cmid, vote FROM {block_point_view}
+                        WHERE userid = :userid) AS tableuser ON tableuser.cmid = cm.id
+                 WHERE cm.id ' . $insql . ' AND cm.course = :courseid
+              GROUP BY cm.id, tableeasy.totaleasy, tablebetter.totalbetter, tablehard.totalhard, tableuser.vote';
 
         // TODO optimize this loading time, maybe add some indexes to the table.
-
         $params = array_merge($inparams, [ 'userid' => $userid, 'courseid' => $courseid ]);
-
         return array_values($DB->get_records_sql($sql, $params)); // Takes < 0.1s on small DB.
     }
 }
@@ -250,7 +238,6 @@ function block_point_view_get_track_colors() {
             get_config('block_point_view', 'black_track_color_admin'),
     ];
 }
-
 
 /**
  * User data string for the overview table
@@ -292,10 +279,10 @@ function block_point_view_require_edit_form_javascript($blockcontextid) {
     $PAGE->requires->string_for_js('resetreactionsconfirmation', 'block_point_view', format_string($COURSE->fullname));
     $PAGE->requires->string_for_js('cleanupreactionsconfirmation', 'block_point_view', format_string($COURSE->fullname));
     $PAGE->requires->strings_for_js([
-                                            'deleteemojiconfirmation',
-                                            'reactionsresetsuccessfully',
-                                            'reactionscleanedupsuccessfully',
-                                            'resetreactionsonmoduleconfirmation',
-                                    ], 'block_point_view');
+            'deleteemojiconfirmation',
+            'reactionsresetsuccessfully',
+            'reactionscleanedupsuccessfully',
+            'resetreactionsonmoduleconfirmation',
+    ], 'block_point_view');
     $PAGE->requires->strings_for_js([ 'ok', 'info' ], 'moodle');
 }
