@@ -30,7 +30,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class block_point_view_observer {
-
     /**
      * Course module creation: enable reactions on it (if corresponding parameter is set in block configuration).
      *
@@ -45,8 +44,7 @@ class block_point_view_observer {
         if ($blockrecord !== false && !empty($blockrecord->configdata)) {
             $blockinstance = block_instance('point_view', $blockrecord);
 
-            $enablefornewmodules = isset($blockinstance->config->enable_point_views)
-                                    && $blockinstance->config->enable_point_views
+            $enablefornewmodules = !empty($blockinstance->config->enable_point_views)
                                     && (!isset($blockinstance->config->enable_point_views_new_modules)
                                             || $blockinstance->config->enable_point_views_new_modules);
 
@@ -55,7 +53,6 @@ class block_point_view_observer {
                 $blockinstance->instance_config_commit();
             }
         }
-
     }
 
     /**

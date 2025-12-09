@@ -64,20 +64,20 @@ $block = block_instance('point_view', $blockrecord);
 
 $PAGE->requires->js_call_amd('block_point_view/script_menu_point_view', 'init');
 
-$sql = 'SELECT cmid,
-    COALESCE(COUNT(cmid), 0) AS total,
-    COALESCE(TableTypeOne.TotalTypeOne, 0) AS typeone,
-    COALESCE(TableTypeTwo.TotalTypeTwo, 0) AS typetwo,
-    COALESCE(TableTypeThree.TotalTypethree, 0) AS typethree
-  FROM {block_point_view}
-    NATURAL LEFT JOIN (SELECT cmid, COUNT(vote) AS TotalTypeOne FROM {block_point_view}
-      WHERE vote = 1 GROUP BY cmid) AS TableTypeOne
-    NATURAL LEFT JOIN (SELECT cmid, COUNT(vote) AS TotalTypeTwo FROM {block_point_view}
-      WHERE vote = 2 GROUP BY cmid) AS TableTypeTwo
-    NATURAL LEFT JOIN (SELECT cmid, COUNT(vote) AS TotalTypethree FROM {block_point_view}
-      WHERE vote = 3 GROUP BY cmid) AS TableTypeThree
-    WHERE courseid = :courseid
-  GROUP BY cmid, TableTypeOne.TotalTypeOne, TableTypeTwo.TotalTypeTwo, TableTypeThree.TotalTypethree;';
+$sql = "   SELECT cmid,
+                  COALESCE(COUNT(cmid), 0) AS total,
+                  COALESCE(TableTypeOne.TotalTypeOne, 0) AS typeone,
+                  COALESCE(TableTypeTwo.TotalTypeTwo, 0) AS typetwo,
+                  COALESCE(TableTypeThree.TotalTypethree, 0) AS typethree
+             FROM {block_point_view}
+NATURAL LEFT JOIN (SELECT cmid, COUNT(vote) AS TotalTypeOne FROM {block_point_view}
+                   WHERE vote = 1 GROUP BY cmid) AS TableTypeOne
+NATURAL LEFT JOIN (SELECT cmid, COUNT(vote) AS TotalTypeTwo FROM {block_point_view}
+                   WHERE vote = 2 GROUP BY cmid) AS TableTypeTwo
+NATURAL LEFT JOIN (SELECT cmid, COUNT(vote) AS TotalTypethree FROM {block_point_view}
+                   WHERE vote = 3 GROUP BY cmid) AS TableTypeThree
+            WHERE courseid = :courseid
+         GROUP BY cmid, TableTypeOne.TotalTypeOne, TableTypeTwo.TotalTypeTwo, TableTypeThree.TotalTypethree;";
 
 $result = $DB->get_records_sql($sql, [ 'courseid' => $courseid ]);
 
@@ -98,9 +98,7 @@ $pixparam = block_point_view_get_current_pix($block, array_values($votestypes));
 
 $cms = get_fast_modinfo($courseid, -1)->cms;
 foreach ($cms as $cm) {
-
     if (isset($result[$cm->id])) {
-
         $sectionname = get_section_name($course, $cm->sectionnum);
         $modulename = $cm->get_formatted_name();
 
@@ -117,16 +115,17 @@ foreach ($cms as $cm) {
             } else {
                 $text = block_point_view_get_reaction_text($block, $difficulty);
                 $votecell = new html_table_cell(
-                        html_writer::empty_tag('img', [
-                                'src' => $pixparam[$difficulty],
-                                'class' => 'overview_img align-bottom mr-1',
-                                'alt' => $text,
-                                'title' => $text,
-                        ]) .
-                        '<span class="votePercent">' .
+                    html_writer::empty_tag('img', [
+                            'src' => $pixparam[$difficulty],
+                            'class' => 'overview_img align-bottom mr-1',
+                            'alt' => $text,
+                            'title' => $text,
+                    ]) .
+                    '<span class="votePercent">' .
                         round(100 * $nvotes / intval($result[$cm->id]->total)) . '%' .
-                        '</span>' .
-                        '<span class="voteInt" style="display: none;">' . $nvotes . '</span>');
+                    '</span>' .
+                    '<span class="voteInt" style="display: none;">' . $nvotes . '</span>'
+                );
                 if ($nvotes === 0) {
                     $votecell->attributes['class'] .= ' novote';
                 }
@@ -172,14 +171,14 @@ foreach ($cms as $cm) {
             }, $details));
             $detailsrow->style = 'display: none;';
 
-            array_push($tabledata,
-                    array_merge($data, [ '<i class="fa fa-fw fa-lg fa-caret-right" style="display: none;"></i>' ]),
-                    $detailsrow
-                    );
+            array_push(
+                $tabledata,
+                array_merge($data, [ '<i class="fa fa-fw fa-lg fa-caret-right" style="display: none;"></i>' ]),
+                $detailsrow
+            );
 
             array_push($tablerowclasses, 'row_module', 'row_module_details');
         }
-
     }
 }
 
@@ -231,7 +230,6 @@ echo $OUTPUT->heading($title);
 echo $OUTPUT->container_start('block_point_view');
 
 if (!empty($result)) {
-
     $table = new html_table();
 
     $table->head = [
@@ -254,7 +252,7 @@ if (!empty($result)) {
             '5%',
     ];
 
-    $table->attributes['class'] = 'generaltable';
+    $table->attributes['class'] = 'table generaltable';
 
     $table->rowclasses = $tablerowclasses;
 
@@ -273,10 +271,10 @@ if (!empty($result)) {
     echo html_writer::table($table);
 
     echo $OUTPUT->download_dataformat_selector(
-            get_string('downloadas', 'table'),
-            $PAGE->url->out_omit_querystring(),
-            'downloadformat',
-            $PAGE->url->params()
+        get_string('downloadas', 'table'),
+        $PAGE->url->out_omit_querystring(),
+        'downloadformat',
+        $PAGE->url->params()
     );
 } else {
     echo html_writer::tag('h4', get_string('noreactionsyet', 'block_point_view'));

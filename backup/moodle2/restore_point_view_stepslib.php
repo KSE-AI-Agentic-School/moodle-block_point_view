@@ -29,7 +29,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_point_view_block_structure_step extends restore_structure_step {
-
     /**
      * Reaction data to be added after restore, as it references modules that may not be restored yet.
      * @var array

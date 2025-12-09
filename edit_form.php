@@ -37,7 +37,6 @@ require_once(__DIR__ . '/locallib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class block_point_view_edit_form extends block_edit_form {
-
     /**
      * @var bool Whether javascript should be added on display (needed since Moodle 4.2 and dynamic forms).
      */
@@ -49,11 +48,9 @@ class block_point_view_edit_form extends block_edit_form {
      * @param MoodleQuickForm $mform
      */
     protected function specific_definition($mform) {
-
         global $COURSE, $OUTPUT, $DB;
 
         if (get_config('block_point_view', 'enable_point_views_admin')) {
-
             // Add block_point_view class to form element for styling,
             // as it is not done for the body element on block edition page.
             $mform->updateAttributes([ 'class' => $mform->getAttribute('class') . ' block_point_view' ]);
@@ -61,7 +58,6 @@ class block_point_view_edit_form extends block_edit_form {
             $mform->addElement('header', 'general_header', get_string('blocksettings', 'block'));
 
             // Block content.
-
             $editoroptions = [ 'maxfiles' => EDITOR_UNLIMITED_FILES, 'noclean' => true, 'context' => $this->block->context ];
             $mform->addElement(
                 'editor',
@@ -71,12 +67,10 @@ class block_point_view_edit_form extends block_edit_form {
                 $editoroptions
             );
             $mform->setType('config_text', PARAM_RAW);
-
             $mform->addHelpButton('config_text', 'contentinputlabel', 'block_point_view');
 
             // Reaction activation.
-            $mform->addElement('selectyesno', 'config_enable_point_views',
-                    get_string('enablepoint_views', 'block_point_view'));
+            $mform->addElement('selectyesno', 'config_enable_point_views', get_string('enablepoint_views', 'block_point_view'));
 
             $this->add_checkbox_with_help($mform, 'config_enable_point_views_new_modules', 'enableforfuturemodules', 1);
             $mform->disabledIf('config_enable_point_views_new_modules', 'config_enable_point_views', 'eq', 0);
@@ -88,11 +82,13 @@ class block_point_view_edit_form extends block_edit_form {
             $mform->disabledIf('config_highlight_activity_rows', 'config_enable_point_views', 'eq', 0);
 
             // Difficulty tracks activation.
-            $mform->addElement('selectyesno', 'config_enable_difficultytracks',
-                    get_string('enabledifficulties', 'block_point_view'));
+            $mform->addElement(
+                'selectyesno',
+                'config_enable_difficultytracks',
+                get_string('enabledifficulties', 'block_point_view')
+            );
 
             // Reactions and difficulty tracks configuration by activity.
-
             $mform->addElement('header', 'activities_header', get_string('header_activities', 'block_point_view'));
 
             $modinfo = get_fast_modinfo($COURSE->id, -1);
@@ -110,13 +106,17 @@ class block_point_view_edit_form extends block_edit_form {
                     continue;
                 }
 
-                $this->add_enable_disable_buttons($mform, '',
-                        $type,
-                        'enable_type', 'disable_type',
-                        get_string('modulenameplural', $type),
-                        'enable_disable_type',
-                        'data-type="' . $type . '"',
-                        [ 'class' => 'reactions' ]);
+                $this->add_enable_disable_buttons(
+                    $mform,
+                    '',
+                    $type,
+                    'enable_type',
+                    'disable_type',
+                    get_string('modulenameplural', $type),
+                    'enable_disable_type',
+                    'data-type="' . $type . '"',
+                    [ 'class' => 'reactions' ]
+                );
             }
 
             $oldsection = '';
@@ -129,17 +129,20 @@ class block_point_view_edit_form extends block_edit_form {
                 }
 
                 if ($cm->sectionnum != $oldsection) {
-
                     $sectionid++;
                     $sectionname = get_section_name($COURSE, $cm->sectionnum);
 
-                    $this->add_enable_disable_buttons($mform, '<h4>' . $sectionname . '</h4>',
-                            'sec' . $sectionid,
-                            'enableall', 'disableall',
-                            $sectionname,
-                            'enable_disable_section',
-                            'data-section="sec' . $sectionid . '"',
-                            [ 'class' => 'pt-3' ]);
+                    $this->add_enable_disable_buttons(
+                        $mform,
+                        '<h4>' . $sectionname . '</h4>',
+                        'sec' . $sectionid,
+                        'enableall',
+                        'disableall',
+                        $sectionname,
+                        'enable_disable_section',
+                        'data-section="sec' . $sectionid . '"',
+                        [ 'class' => 'pt-3' ]
+                    );
 
                     $oldsection = $cm->sectionnum;
                 }
@@ -148,8 +151,7 @@ class block_point_view_edit_form extends block_edit_form {
                 if (defined('FEATURE_MOD_PURPOSE')) {
                     $purposeclass = ' ' . plugin_supports('mod', $cm->modname, FEATURE_MOD_PURPOSE, MOD_PURPOSE_OTHER);
                 }
-                $icon = $OUTPUT->pix_icon('icon', $cm->get_module_type_name(), $cm->modname,
-                        [ 'class' => 'iconlarge activityicon' ]);
+                $icon = $OUTPUT->pix_icon('icon', $cm->get_module_type_name(), $cm->modname, ['class' => 'iconlarge activityicon']);
                 $icon = html_writer::span($icon, 'activityiconcontainer' . $purposeclass);
                 $name = html_writer::span($cm->get_formatted_name(), 'activity-name');
 
@@ -157,17 +159,24 @@ class block_point_view_edit_form extends block_edit_form {
             }
 
             // Emoji configuration.
-
             $this->add_emoji_selection($mform);
 
             // Reaction reinitialisation.
             $mform->addElement('header', 'reset_header', get_string('resetreactionsheader', 'block_point_view'));
 
-            $buttons = $this->get_action_button('cleanup_reactions', 'warning',
-                    'cleanupcoursereactions', format_string($COURSE->fullname));
+            $buttons = $this->get_action_button(
+                'cleanup_reactions',
+                'warning',
+                'cleanupcoursereactions',
+                format_string($COURSE->fullname)
+            );
             $buttons .= $OUTPUT->help_icon('cleanupreactions', 'block_point_view');
-            $buttons .= $this->get_action_button('reset_reactions', 'danger',
-                    'resetcoursereactions', format_string($COURSE->fullname));
+            $buttons .= $this->get_action_button(
+                'reset_reactions',
+                'danger',
+                'resetcoursereactions',
+                format_string($COURSE->fullname)
+            );
             $buttons .= $OUTPUT->help_icon('resetreactions', 'block_point_view');
 
             $mform->addElement('html', html_writer::div($buttons, 'mt-2 mb-3'));
@@ -189,8 +198,13 @@ class block_point_view_edit_form extends block_edit_form {
                         $cmshtml .= '<div class="pl-3"><h3>' . get_section_name($COURSE->id, $cm->sectionnum) . '</h3>';
                     }
                     $icon = $OUTPUT->image_icon('icon', $cm->modfullname, $cm->modname, [ 'class' => 'activityicon' ]);
-                    $resetbutton = $this->get_action_button('', 'danger', 'resetreactions', null,
-                            'data-cmid="' . $cm->id    . '" data-role="reset_module"');
+                    $resetbutton = $this->get_action_button(
+                        '',
+                        'danger',
+                        'resetreactions',
+                        null,
+                        'data-cmid="' . $cm->id    . '" data-role="reset_module"'
+                    );
                     $cmshtml .= html_writer::div($icon . $cm->get_formatted_name() . $resetbutton, 'mb-1');
                 }
             }
@@ -200,7 +214,9 @@ class block_point_view_edit_form extends block_edit_form {
                 $cmshtml .= '</div>'; // Close section.
             }
             $mform->addElement('html', html_writer::div(
-                    html_writer::tag('legend', get_string('resetreactionsbymodule', 'block_point_view')) . $cmshtml, 'ml-3 mb-2'));
+                html_writer::tag('legend', get_string('resetreactionsbymodule', 'block_point_view')) . $cmshtml,
+                'ml-3 mb-2'
+            ));
 
             $this->addjs = true;
         } else {
@@ -251,7 +267,6 @@ class block_point_view_edit_form extends block_edit_form {
      */
     protected function add_enable_disable_buttons(&$mform, $grouplabel, $name,
             $enablestr, $disablestr, $a, $helpstr, $dataattr = '', $attributes = []) {
-
         global $OUTPUT;
 
         $templatecontext = new stdClass();
@@ -261,8 +276,12 @@ class block_point_view_edit_form extends block_edit_form {
         $templatecontext->disablename = 'disableall' . $name;
         $templatecontext->disablelabel = get_string($disablestr, 'block_point_view', $a);
         $templatecontext->dataattr = $dataattr;
-        $element = &$mform->addElement('static', '', $grouplabel,
-                $OUTPUT->render_from_template('block_point_view/enabledisable', $templatecontext));
+        $element = &$mform->addElement(
+            'static',
+            '',
+            $grouplabel,
+            $OUTPUT->render_from_template('block_point_view/enabledisable', $templatecontext)
+        );
         if (!empty($attributes)) {
             $element->setAttributes($attributes);
         }
@@ -281,33 +300,41 @@ class block_point_view_edit_form extends block_edit_form {
         $group = [];
 
         // Checkbox for reactions.
-        $group[] =& $mform->createElement( 'advcheckbox', 'config_moduleselectm' . $cmid,
-                get_string('reactions', 'block_point_view'), null,
-                [
-                        'class' => 'reactions enablemodulereactions cbsec' . $sectionid . ' cb' . $type,
-                        'data-section' => 'sec' . $sectionid,
-                        'data-type' => $type,
-                ],
-                [ 0, $cmid ]
+        $group[] =& $mform->createElement(
+            'advcheckbox',
+            'config_moduleselectm' . $cmid,
+            get_string('reactions', 'block_point_view'),
+            null,
+            [
+                    'class' => 'reactions enablemodulereactions cbsec' . $sectionid . ' cb' . $type,
+                    'data-section' => 'sec' . $sectionid,
+                    'data-type' => $type,
+            ],
+            [ 0, $cmid ]
         );
 
         // Difficulty track.
-        $group[] =& $mform->createElement( 'html',
-                '<span id="track_' . $cmid . '" class="block_point_view track selecttrack difficultytracks"></span>' );
-
-        // Difficulty track select.
-        $group[] =& $mform->createElement( 'select', 'config_difficulty_' . $cmid, '',
-                [
-                        get_string('nonetrack', 'block_point_view'),
-                        get_string('greentrack', 'block_point_view'),
-                        get_string('bluetrack', 'block_point_view'),
-                        get_string('redtrack', 'block_point_view'),
-                        get_string('blacktrack', 'block_point_view'),
-                ],
-                [ 'class' => 'difficultytracks moduletrackselect', 'data-id' => $cmid ]
+        $group[] =& $mform->createElement(
+            'html',
+            '<span id="track_' . $cmid . '" class="block_point_view track selecttrack difficultytracks"></span>'
         );
 
-        $mform->addGroup( $group, 'config_activity_' . $cmid, $label, '', false );
+        // Difficulty track select.
+        $group[] =& $mform->createElement(
+            'select',
+            'config_difficulty_' . $cmid,
+            '',
+            [
+                    get_string('nonetrack', 'block_point_view'),
+                    get_string('greentrack', 'block_point_view'),
+                    get_string('bluetrack', 'block_point_view'),
+                    get_string('redtrack', 'block_point_view'),
+                    get_string('blacktrack', 'block_point_view'),
+            ],
+            [ 'class' => 'difficultytracks moduletrackselect', 'data-id' => $cmid ]
+        );
+
+        $mform->addGroup($group, 'config_activity_' . $cmid, $label, '', false);
 
     }
 
@@ -317,7 +344,7 @@ class block_point_view_edit_form extends block_edit_form {
      * @param string $message
      */
     protected function add_warning_message(&$mform, $message) {
-        $warning = html_writer::tag( 'div', $message, ['class' => 'warning'] );
+        $warning = html_writer::tag('div', $message, ['class' => 'warning']);
         $mform->addElement('static', '', '', $warning);
     }
 
@@ -384,12 +411,12 @@ class block_point_view_edit_form extends block_edit_form {
 
         // Create file manager for custom emoji.
         $mform->addElement(
-                'filemanager',
-                'config_point_views_pix',
-                get_string('customemoji', 'block_point_view'),
-                null,
-                [ 'subdirs' => 0, 'maxfiles' => 11, 'accepted_types' => '.png' ]
-                );
+            'filemanager',
+            'config_point_views_pix',
+            get_string('customemoji', 'block_point_view'),
+            null,
+            [ 'subdirs' => 0, 'maxfiles' => 11, 'accepted_types' => '.png' ]
+        );
 
         $mform->addHelpButton('config_point_views_pix', 'customemoji', 'block_point_view');
         $mform->disabledIf('config_point_views_pix', 'config_pixselect', 'neq', 'custom');
@@ -397,25 +424,24 @@ class block_point_view_edit_form extends block_edit_form {
         // Create fields for custom reaction text.
         $current = block_point_view_get_current_pix($this->block, $pixfiles);
         foreach ($pixfiles as $file) {
-
             $elementname = 'config_pix_text_' . $file;
             $defaulttext = get_string('defaulttext' . $file, 'block_point_view');
 
-            $mform->addElement('text',
-                    $elementname,
-                    html_writer::empty_tag('img', [
-                            'src' => $current[$file],
-                            'class' => 'pix-preview currentpix my-1',
-                            'alt' => $defaulttext,
-                            'data-reaction' => $file,
-                    ]) .
-                    get_string('emojidesc', 'block_point_view')
-                    );
+            $mform->addElement(
+                'text',
+                $elementname,
+                html_writer::empty_tag('img', [
+                        'src' => $current[$file],
+                        'class' => 'pix-preview currentpix my-1',
+                        'alt' => $defaulttext,
+                        'data-reaction' => $file,
+                ]) .
+                get_string('emojidesc', 'block_point_view')
+            );
 
             $mform->setDefault($elementname, $defaulttext);
             $mform->setType($elementname, PARAM_RAW);
             $mform->addHelpButton($elementname, 'emojidesc', 'block_point_view');
-
         }
     }
 
@@ -429,8 +455,14 @@ class block_point_view_edit_form extends block_edit_form {
      * @param string|null $additionallegend Optional html to add after the emoji.
      */
     protected function create_emoji_radioselect(&$mform, &$group, $value, $pix, $additionallegend = null) {
-        $group[] = $mform->createElement('radio', 'config_pixselect', '',
-                get_string($value . 'pix', 'block_point_view'), $value, [ 'class' => 'pr-2 mr-0 w-100 justify-content-start' ]);
+        $group[] = $mform->createElement(
+            'radio',
+            'config_pixselect',
+            '',
+            get_string($value . 'pix', 'block_point_view'),
+            $value,
+            [ 'class' => 'pr-2 mr-0 w-100 justify-content-start' ]
+        );
 
         $legend = '<label for="id_config_pixselect_' . $value . '" class="d-inline-block">';
         foreach ($pix[$value] as $file => $src) {
@@ -473,17 +505,12 @@ class block_point_view_edit_form extends block_edit_form {
      * @return array
      */
     public function validation($data, $files) {
-
         global $USER;
-
         $errors = [];
 
         if (isset($data['config_pixselect']) && $data['config_pixselect'] == 'custom') {
-
             $fs = get_file_storage();
-
             $usercontext = context_user::instance($USER->id);
-
             $expected = [
                 'easy',
                 'better',
@@ -505,18 +532,16 @@ class block_point_view_edit_form extends block_edit_form {
                 $data['config_point_views_pix'],
                 'filename',
                 false
-                );
+            );
 
             if (empty($draftfiles)) {
                 $errors['config_point_views_pix'] = get_string('errorfilemanagerempty', 'block_point_view');
             }
 
             foreach ($draftfiles as $file) {
-
                 $pathinfo = pathinfo($file->get_filename());
 
                 if (!in_array($pathinfo['filename'], $expected, true)) {
-
                     if (!isset($errors['config_point_views_pix'])) {
                         $errors['config_point_views_pix'] = '';
                     }
@@ -525,7 +550,7 @@ class block_point_view_edit_form extends block_edit_form {
                         'errorfilemanager',
                         'block_point_view',
                         $pathinfo['filename']
-                        ) . '<br />';
+                    ) . '<br />';
                 }
             }
         }
@@ -539,7 +564,6 @@ class block_point_view_edit_form extends block_edit_form {
      * @param array $defaults
      */
     public function set_data($defaults) {
-
         $text = '';
         if (!empty($this->block->config) && is_object($this->block->config)) {
             $text = $this->block->config->text;
@@ -574,7 +598,7 @@ class block_point_view_edit_form extends block_edit_form {
                     'maxfiles' => 20,
                     'accepted_types' => [ '.png' ],
                 ]
-                );
+            );
 
             $defaults->config_point_views_pix = $draftidpix;
 
@@ -583,9 +607,7 @@ class block_point_view_edit_form extends block_edit_form {
 
         unset($this->block->config->text);
 
-        if (!get_config('block_point_view', 'enable_pix_admin')
-                && isset($this->block->config->pixselect)
-                && $this->block->config->pixselect == 'admin') {
+        if (!get_config('block_point_view', 'enable_pix_admin') && ($this->block->config->pixselect ?? '') == 'admin') {
             $this->block->config->pixselect = 'default';
         }
 
@@ -595,6 +617,5 @@ class block_point_view_edit_form extends block_edit_form {
             $this->block->config = new stdClass();
         }
         $this->block->config->text = $text;
-
     }
 }

@@ -36,9 +36,7 @@ class block_point_view extends block_base {
      * Block initialization
      */
     public function init() {
-
         $this->title = get_string('pluginname', 'block_point_view');
-
     }
 
     /**
@@ -76,7 +74,6 @@ class block_point_view extends block_base {
         $this->content->footer = '';
 
         if (get_config('block_point_view', 'enable_point_views_admin')) {
-
             // Block text content.
             if (isset($this->config->text)) {
                 $this->config->text = file_rewrite_pluginfile_urls(
@@ -98,7 +95,7 @@ class block_point_view extends block_base {
                 $this->content->text = format_text($this->config->text, $format, $filteropt);
                 unset($filteropt);
             } else {
-                $this->content->text = '<span>'.get_string('defaulttextcontent', 'block_point_view').'</span>';
+                $this->content->text = '<span>' . get_string('defaulttextcontent', 'block_point_view') . '</span>';
             }
 
             // Link to overview.
@@ -113,29 +110,32 @@ class block_point_view extends block_base {
                 $pix = $CFG->wwwroot . '/blocks/point_view/pix/overview.png';
 
                 $this->content->text .= html_writer::link(
-                        $url,
-                        html_writer::empty_tag('img', [
-                                'src' => $pix,
-                                'alt' => $title,
-                                'class' => 'overview-link d-block mx-auto text-center',
-                        ]),
-                        [ 'title' => $title ]
+                    $url,
+                    html_writer::empty_tag('img', [
+                            'src' => $pix,
+                            'alt' => $title,
+                            'class' => 'overview-link d-block mx-auto text-center',
+                    ]),
+                    [ 'title' => $title ]
                 );
             }
 
-            if ($this->page->user_is_editing()
-                    && $this->page->cm !== null
-                    && (!empty($this->config->enable_point_views) || !empty($this->config->enable_difficultytracks))
-                    && has_capability('moodle/block:edit', $this->context)) {
+            if (
+                $this->page->user_is_editing()
+                && $this->page->cm !== null
+                && (!empty($this->config->enable_point_views) || !empty($this->config->enable_difficultytracks))
+                && has_capability('moodle/block:edit', $this->context)
+            ) {
                 $this->content->text .= html_writer::div(
-                        get_string('forthismodule', 'block_point_view', $this->page->cm->get_formatted_name()), 'mt-3 mb-2');
-                $moduleform = new block_point_view\module_form(new moodle_url('/blocks/point_view/action/updatemodule.php'),
-                        [
-                                'cmid' => $this->page->cm->id,
-                                'blockconfig' => $this->config,
-                                'blockinstanceid' => $this->instance->id,
-                                'returnurl' => $this->page->url,
-                        ]);
+                    get_string('forthismodule', 'block_point_view', $this->page->cm->get_formatted_name()),
+                    'mt-3 mb-2'
+                );
+                $moduleform = new block_point_view\module_form(new moodle_url('/blocks/point_view/action/updatemodule.php'), [
+                            'cmid' => $this->page->cm->id,
+                            'blockconfig' => $this->config,
+                            'blockinstanceid' => $this->instance->id,
+                            'returnurl' => $this->page->url,
+                    ]);
                 $moduleform->set_data([
                         'enablereactions' => ($this->config->{'moduleselectm' . $this->page->cm->id} ?? 0) > 0 ? 1 : 0,
                         'difficultytrack' => $this->config->{'difficulty_' . $this->page->cm->id} ?? 0,
@@ -143,9 +143,11 @@ class block_point_view extends block_base {
                 $this->content->text .= $moduleform->render();
             }
 
-            if ($this->page->user_is_editing()
-                    && (!$this->instance->showinsubcontexts || !preg_match('/^(?:mod-)?\\*$/', $this->instance->pagetypepattern))
-                    && has_capability('moodle/block:edit', $this->context)) {
+            if (
+                $this->page->user_is_editing()
+                && (!$this->instance->showinsubcontexts || !preg_match('/^(?:mod-)?\\*$/', $this->instance->pagetypepattern))
+                && has_capability('moodle/block:edit', $this->context)
+            ) {
                 $this->content->text .=
                     '<div>
                         <i class="fa fa-info-circle text-info mr-1"></i>' .
@@ -158,14 +160,12 @@ class block_point_view extends block_base {
                         <input id="block_point_view_showinsubcontexts" type="submit"
                             value="' . get_string('showinsubcontexts', 'block_point_view') . '" class="btn btn-link p-0">
                     </form>';
-                $this->page->requires->event_handler('#block_point_view_showinsubcontexts', 'click', 'M.util.show_confirm_dialog',
-                        [ 'message' => get_string('confirmshowinsubcontexts', 'block_point_view') ]);
+                $this->page->requires->event_handler('#block_point_view_showinsubcontexts', 'click', 'M.util.show_confirm_dialog', [
+                        'message' => get_string('confirmshowinsubcontexts', 'block_point_view'),
+                ]);
             }
-
         } else if (has_capability('block/point_view:addinstance', $this->context)) {
-
             $this->content->text = get_string('blockdisabled', 'block_point_view');
-
         }
 
         return $this->content;
@@ -202,11 +202,12 @@ class block_point_view extends block_base {
 
         require_once(__DIR__ . '/locallib.php');
 
-        global $USER, $COURSE;
-        if (get_config('block_point_view', 'enable_point_views_admin')
-                && (!empty($this->config->enable_point_views) || !empty($this->config->enable_difficultytracks))
-                && (!$this->page->user_is_editing() || $this->page->cm !== null)) {
-
+        global $USER, $COURSE, $OUTPUT;
+        if (
+            get_config('block_point_view', 'enable_point_views_admin')
+            && (!empty($this->config->enable_point_views) || !empty($this->config->enable_difficultytracks))
+            && (!$this->page->user_is_editing() || $this->page->cm !== null)
+        ) {
             // Build data for javascript.
             $blockdata = new stdClass();
             $blockdata->trackcolors = block_point_view_get_track_colors();
@@ -214,7 +215,6 @@ class block_point_view extends block_base {
             $blockdata->difficultylevels = block_point_view_get_difficulty_levels($this, $COURSE->id);
             $blockdata->pix = block_point_view_get_current_pix($this);
 
-            global $OUTPUT;
             $templatecontext = new stdClass();
             $templatecontext->reactions = [];
             foreach ([ 'easy', 'better', 'hard' ] as $reactionname) {
@@ -271,7 +271,6 @@ class block_point_view extends block_base {
      * @param mixed $nolongerused
      */
     public function instance_config_save($data, $nolongerused = false) {
-
         $config = clone($data);
 
         $config->text = file_save_draft_area_files(
@@ -297,7 +296,6 @@ class block_point_view extends block_base {
         }
 
         parent::instance_config_save($config, $nolongerused);
-
     }
 
     /**
@@ -327,13 +325,9 @@ class block_point_view extends block_base {
      * @return bool
      */
     public function instance_delete() {
-
         $fs = get_file_storage();
-
         $fs->delete_area_files($this->context->id, 'block_point_view');
-
         return true;
-
     }
 
     /**
@@ -343,15 +337,11 @@ class block_point_view extends block_base {
      * @return boolean
      */
     public function instance_copy($fromid) {
-
         $fromcontext = context_block::instance($fromid);
-
         $fs = get_file_storage();
 
         if (!$fs->is_area_empty($fromcontext->id, 'block_point_view', 'content', 0, false)) {
-
             $draftitemid = 0;
-
             file_prepare_draft_area(
                 $draftitemid,
                 $fromcontext->id,
@@ -360,7 +350,6 @@ class block_point_view extends block_base {
                 0,
                 [ 'subdirs' => true ]
             );
-
             file_save_draft_area_files(
                 $draftitemid,
                 $this->context->id,
@@ -369,13 +358,10 @@ class block_point_view extends block_base {
                 0,
                 [ 'subdirs' => true ]
             );
-
         }
 
         if (!$fs->is_area_empty($fromcontext->id, 'block_point_view', 'point_views_pix', 0, false)) {
-
             $draftitemid = 0;
-
             file_prepare_draft_area(
                 $draftitemid,
                 $fromcontext->id,
@@ -384,7 +370,6 @@ class block_point_view extends block_base {
                 0,
                 [ 'subdirs' => true ]
             );
-
             file_save_draft_area_files(
                 $draftitemid,
                 $this->context->id,
@@ -393,10 +378,8 @@ class block_point_view extends block_base {
                 0,
                 [ 'subdirs' => true ]
             );
-
         }
 
         return true;
-
     }
 }
