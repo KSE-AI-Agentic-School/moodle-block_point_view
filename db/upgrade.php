@@ -76,7 +76,7 @@ function xmldb_block_point_view_upgrade($oldversion, $block) {
                 ]);
             }
         }
-        upgrade_block_savepoint( true , $v1x6, 'point_view');
+        upgrade_block_savepoint(true , $v1x6, 'point_view');
     }
 
     return true;

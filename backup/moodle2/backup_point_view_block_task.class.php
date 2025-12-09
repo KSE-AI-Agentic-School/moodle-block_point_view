@@ -31,37 +31,41 @@ require_once(__DIR__ . '/backup_point_view_stepslib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_point_view_block_task extends backup_block_task {
-
     /**
-     * Define (add) particular settings that this block can have
+     * {@inheritDoc}
+     * @see backup_block_task::define_my_settings()
      */
     protected function define_my_settings() {
     }
 
     /**
-     * Define (add) particular steps that this block can have
+     * {@inheritDoc}
+     * @see backup_block_task::define_my_steps()
      */
     protected function define_my_steps() {
-        $this->add_step( new backup_point_view_block_structure_step('point_view_structure', 'point_view.xml') );
+        $this->add_step(new backup_point_view_block_structure_step('point_view_structure', 'point_view.xml'));
     }
 
     /**
-     * Define one array of fileareas that this block controls
+     * {@inheritDoc}
+     * @see backup_block_task::get_fileareas()
      */
     public function get_fileareas() {
         return [ 'point_views_pix' ];
     }
 
     /**
-     * Define one array of configdata attributes that need to be processed by the contenttransformer
+     * {@inheritDoc}
+     * @see backup_block_task::get_configdata_encoded_attributes()
      */
     public function get_configdata_encoded_attributes() {
         return [];
     }
 
     /**
-     * Code the transformations to perform in the block in order to get transportable (encoded) links
+     * {@inheritDoc}
      * @param mixed $content
+     * @see backup_block_task::encode_content_links()
      */
     public static function encode_content_links($content) {
         return $content; // No special encoding of links.

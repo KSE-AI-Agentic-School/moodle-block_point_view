@@ -29,7 +29,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_point_view_block_structure_step extends backup_block_structure_step {
-
     /**
      * {@inheritDoc}
      * @see backup_structure_step::define_structure()

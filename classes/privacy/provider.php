@@ -40,16 +40,9 @@ use core_privacy\local\request\userlist;
  * @author     Quentin Fombaron <q.fombaron@outlook.fr>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements
-    // This tool stores user data.
-    \core_privacy\local\metadata\provider,
-
-    // This plugin is capable of determining which users have data within it.
-    \core_privacy\local\request\core_userlist_provider,
-
-    // This tool may provide access to and deletion of user data.
-    \core_privacy\local\request\plugin\provider {
-
+class provider implements \core_privacy\local\metadata\provider,
+                          \core_privacy\local\request\core_userlist_provider,
+                          \core_privacy\local\request\plugin\provider {
     /**
      * Point of View Metadata
      *
@@ -79,14 +72,10 @@ class provider implements
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
         $sql = 'SELECT DISTINCT ctx.id
-                FROM {block_point_view} bpv
-                JOIN {context} ctx
-                    ON ctx.instanceid = bpv.userid
-                        AND ctx.contextlevel = :contextlevel
-                WHERE bpv.userid = :userid';
-
+                  FROM {block_point_view} bpv
+                  JOIN {context} ctx ON ctx.instanceid = bpv.userid AND ctx.contextlevel = :contextlevel
+                 WHERE bpv.userid = :userid';
         $params = ['userid' => $userid, 'contextlevel' => CONTEXT_USER];
-
         $contextlist = new contextlist();
         $contextlist->add_from_sql($sql, $params);
         return $contextlist;
@@ -113,8 +102,10 @@ class provider implements
             $data = (object) [
                 'votes' => $pointviewdata,
             ];
-            \core_privacy\local\request\writer::with_context($contextlist->current())->export_data([
-                get_string('pluginname', 'block_point_view')], $data);
+            \core_privacy\local\request\writer::with_context($contextlist->current())->export_data(
+                [ get_string('pluginname', 'block_point_view') ],
+                $data
+            );
         }
     }
 
@@ -148,7 +139,6 @@ class provider implements
      */
     protected static function delete_data($userid) {
         global $DB;
-
         $DB->delete_records('block_point_view', ['userid' => $userid]);
     }
 
@@ -161,7 +151,6 @@ class provider implements
      */
     protected static function get_records($userid) {
         global $DB;
-
         return $DB->get_records('block_point_view', ['userid' => $userid]);
     }
 
@@ -184,9 +173,7 @@ class provider implements
 
         $sql = "SELECT bpv.userid as userid
                   FROM {block_point_view} bpv
-                  JOIN {context} ctx
-                       ON ctx.instanceid = bpv.userid
-                       AND ctx.contextlevel = :contextuser
+                  JOIN {context} ctx ON ctx.instanceid = bpv.userid AND ctx.contextlevel = :contextuser
                  WHERE ctx.id = :contextid";
 
         $userlist->add_from_sql('userid', $sql, $params);

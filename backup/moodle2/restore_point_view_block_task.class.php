@@ -31,29 +31,32 @@ require_once(__DIR__ . '/restore_point_view_stepslib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_point_view_block_task extends restore_block_task {
-
     /**
-     * Define (add) particular settings that this block can have
+     * {@inheritDoc}
+     * @see restore_block_task::define_my_settings()
      */
     protected function define_my_settings() {
     }
 
     /**
-     * Define (add) particular steps that this block can have
+     * {@inheritDoc}
+     * @see restore_block_task::define_my_steps()
      */
     protected function define_my_steps() {
-        $this->add_step( new restore_point_view_block_structure_step('point_view_structure', 'point_view.xml') );
+        $this->add_step(new restore_point_view_block_structure_step('point_view_structure', 'point_view.xml'));
     }
 
     /**
-     * Define one array of fileareas that this block controls
+     * {@inheritDoc}
+     * @see restore_block_task::get_fileareas()
      */
     public function get_fileareas() {
         return [ 'point_views_pix' ];
     }
 
     /**
-     * Define one array of configdata attributes that need to be decoded
+     * {@inheritDoc}
+     * @see restore_block_task::get_configdata_encoded_attributes()
      */
     public function get_configdata_encoded_attributes() {
         return []; // No special handling of configdata.
@@ -108,14 +111,16 @@ class restore_point_view_block_task extends restore_block_task {
     }
 
     /**
-     * Define the contents in the block that must be processed by the link decoder
+     * {@inheritDoc}
+     * @see restore_block_task::define_decode_contents()
      */
     public static function define_decode_contents() {
         return [];
     }
 
     /**
-     * Define the decoding rules for links belonging to the block to be executed by the link decoder
+     * {@inheritDoc}
+     * @see restore_block_task::define_decode_rules()
      */
     public static function define_decode_rules() {
         return [];
