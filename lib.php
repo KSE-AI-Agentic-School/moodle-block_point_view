@@ -103,7 +103,7 @@ function block_point_view_pluginfile($course, $bi, $context, $filearea, $args, $
  * @return boolean|null Whether this block supports feature, null if unspecified.
  */
 function block_point_view_supports($feature) {
-    switch($feature) {
+    switch ($feature) {
         case FEATURE_BACKUP_MOODLE2:
             return true;
         default:

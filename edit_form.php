@@ -301,7 +301,6 @@ class block_point_view_edit_form extends block_edit_form {
         );
 
         $mform->addGroup($group, 'config_activity_' . $cmid, $label, '', false);
-
     }
 
     /**

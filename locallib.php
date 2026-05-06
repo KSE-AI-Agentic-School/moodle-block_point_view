@@ -252,8 +252,7 @@ function block_point_view_format_users($userids, $users) {
 
     foreach ($userids as $userid) {
         $user = $users[$userid];
-        $string .= $OUTPUT->user_picture($user) . fullname( $user ) . '<br>';
-
+        $string .= $OUTPUT->user_picture($user) . fullname($user) . '<br>';
     }
 
     return $string;

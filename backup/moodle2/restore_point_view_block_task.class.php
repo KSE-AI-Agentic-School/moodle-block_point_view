@@ -107,7 +107,6 @@ class restore_point_view_block_task extends restore_block_task {
                 $DB->set_field('block_instances', 'configdata', $configdata, [ 'id' => $blockid ]);
             }
         }
-
     }
 
     /**

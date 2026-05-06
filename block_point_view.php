@@ -88,7 +88,7 @@ class block_point_view extends block_base {
                 if (isset($this->config->format)) {
                     $format = $this->config->format;
                 }
-                $filteropt = new stdClass;
+                $filteropt = new stdClass();
                 if ($this->content_is_trusted()) {
                     $filteropt->noclean = true;
                 }
@@ -202,8 +202,13 @@ class block_point_view extends block_base {
             $this->page->requires->js_init_code('document.getElementsByClassName("course-content")[0]
                                                  .insertAdjacentHTML("beforeend", "' . addslashes_js($datanode . $cssnode) . '");');
 
-            $strings = [ 'totalreactions', 'greentrack', 'bluetrack', 'redtrack', 'blacktrack' ];
-            $this->page->requires->strings_for_js($strings, 'block_point_view');
+            $this->page->requires->strings_for_js([
+                    'totalreactions',
+                    'greentrack',
+                    'bluetrack',
+                    'redtrack',
+                    'blacktrack',
+            ], 'block_point_view');
             $this->page->requires->js_call_amd('block_point_view/script_point_view', 'init', [ $COURSE->id ]);
         }
     }
