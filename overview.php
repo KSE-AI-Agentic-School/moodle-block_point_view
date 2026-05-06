@@ -166,7 +166,7 @@ foreach ($cms as $cm) {
                 }
             }
         } else {
-            $detailsrow = new html_table_row(array_map(function($usernames) {
+            $detailsrow = new html_table_row(array_map(function ($usernames) {
                 return implode('<br>', $usernames);
             }, $details));
             $detailsrow->style = 'display: none;';
@@ -201,7 +201,7 @@ if ($isdownloading) {
     if (is_readable($file)) {
         include_once($file);
     }
-    $writerclass = 'dataformat_' . $downloadformat. '\writer';
+    $writerclass = 'dataformat_' . $downloadformat . '\writer';
     if (!class_exists($writerclass)) {
         throw new moodle_exception('invalidparameter', 'debug');
     }

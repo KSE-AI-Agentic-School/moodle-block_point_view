@@ -63,12 +63,12 @@ class block_point_view_external extends external_api {
     public static function update_db(string $func, int $courseid, int $cmid, int $vote) {
         global $DB, $USER;
 
-        [ $func, $courseid, $cmid, $vote ] = self::validate_parameters(self::update_db_parameters(), [
+        [ $func, $courseid, $cmid, $vote ] = array_values(self::validate_parameters(self::update_db_parameters(), [
                 'func' => $func,
                 'courseid' => $courseid,
                 'cmid' => $cmid,
                 'vote' => $vote,
-        ]);
+        ]));
 
         $table = 'block_point_view';
         $coursecontext = context_course::instance($courseid);
@@ -177,11 +177,11 @@ class block_point_view_external extends external_api {
      */
     public static function delete_custom_pix($contextid, $courseid, $draftitemid) {
         global $USER;
-        [ $contextid, $courseid, $draftitemid ] = self::validate_parameters(self::delete_custom_pix_parameters(), [
+        [ $contextid, $courseid, $draftitemid ] = array_values(self::validate_parameters(self::delete_custom_pix_parameters(), [
                 'contextid' => $contextid,
                 'courseid' => $courseid,
                 'draftitemid' => $draftitemid,
-        ]);
+        ]));
         require_capability('moodle/site:manageblocks', context_course::instance($courseid));
         $enclosingcoursecontext = context::instance_by_id($contextid)->get_course_context();
         if ($enclosingcoursecontext === null || $enclosingcoursecontext->instanceid != $courseid) {
