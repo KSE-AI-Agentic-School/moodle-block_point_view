@@ -59,10 +59,6 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
      */
     function setUpDifficultyTracks(root, difficultyLevels, trackColors, cmid) {
         difficultyLevels.forEach(function(module) {
-            var moduleRoot = root.querySelector('#module-' + module.id);
-            if (!moduleRoot && module.cmid !== cmid) { // The module is not present there.
-                return;
-            }
             var difficultyLevel = parseInt(module.difficultyLevel);
             var title = '';
             if (difficultyLevel > 0) {
@@ -73,6 +69,18 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
             track.title = title;
             track.classList.add('block_point_view', 'track');
             track.style.backgroundColor = trackColors[difficultyLevel];
+
+            if (cmid === module.id) {
+                // This is a module page, add the track to the title.
+                document.querySelector('.page-context-header').prepend(track);
+            }
+
+            var moduleRoot = root.querySelector('#module-' + module.id);
+            if (!moduleRoot) {
+                // The module row is not present. Either it is a course section where it does not appear, or it is a module page.
+                return;
+            }
+
             // Decide where to put the track.
             var container = moduleRoot.querySelector('.activitytitle');
             if (container && container.closest('.activity-grid')) {
@@ -92,11 +100,6 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
                 } else {
                     container.prepend(track);
                 }
-            }
-
-            if (cmid === module.id) {
-                // This is a module page, add the track to the title.
-                document.querySelector('.page-context-header').prepend(track);
             }
         });
     }
@@ -151,17 +154,17 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
             // Initialise reactionVotedArray.
             reactionVotedArray[moduleId] = uservote;
 
+            var $module;
             if (module.cmid === cmid) {
                 // Simulate an activity row on course page (so we treat it the same for what's next).
-                $('<div id="module-' + moduleId + '" class="activity-wrapper mr-5" style="width: 165px;">')
-                .insertAfter($('.header-actions-container'))
-                .prepend('<div class="activity-instance">');
+                $module = $('<div id="module-' + moduleId + '" class="activity-wrapper mr-5" style="width: 165px;">');
+                $module.insertAfter($('.header-actions-container')).prepend('<div class="activity-instance">');
+            } else {
+                $module = $(moduleRoot);
             }
 
             if ($get(moduleId).length === 0) {
-
                 // Add the reaction zone to the module.
-                var $module = $(moduleRoot);
                 if ($module.is('.modtype_label')) {
                     // Label.
                     if ($module.find('.activity-grid').is('.noname-grid') && $module.find('.activity-altcontent').length) {
@@ -477,10 +480,8 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
 
     return {
         init: function(courseId) {
-
             // Wait that the DOM is fully loaded.
             $(function() {
-
                 var data = $('.block_point_view[data-blockdata]').data('blockdata');
 
                 var cmid = null; // If this page is a course module view, retrieve the module ID.
@@ -496,7 +497,6 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
                     setUpDifficultyTracks(root, data.difficultylevels, data.trackcolors, cmid);
                     setUpReactions(root, courseId, data.moduleswithreactions, data.reactionstemplate, data.pix, cmid);
                 });
-
             });
         }
     };
