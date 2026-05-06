@@ -59,31 +59,39 @@ class module_form extends \moodleform {
 
         if (!empty($blockconfig->enable_point_views)) {
             // Checkbox for reactions.
-            $group[] =& $mform->createElement( 'advcheckbox', 'enablereactions',
-                    get_string('reactions', 'block_point_view'), null,
-                    );
+            $group[] =& $mform->createElement(
+                'advcheckbox',
+                'enablereactions',
+                get_string('reactions', 'block_point_view'),
+                null
+            );
         }
 
         if (!empty($blockconfig->enable_difficultytracks)) {
             // Difficulty track.
-            $group[] =& $mform->createElement( 'html',
-                    '<span id="track_' . $cmid . '" class="block_point_view track selecttrack"></span>' );
+            $group[] =& $mform->createElement(
+                'html',
+                '<span id="track_' . $cmid . '" class="block_point_view track selecttrack"></span>'
+            );
 
             // Difficulty track select.
-            $group[] =& $mform->createElement( 'select', 'difficultytrack', '',
-                    [
-                            get_string('nonetrack', 'block_point_view'),
-                            get_string('greentrack', 'block_point_view'),
-                            get_string('bluetrack', 'block_point_view'),
-                            get_string('redtrack', 'block_point_view'),
-                            get_string('blacktrack', 'block_point_view'),
-                    ],
-                    [ 'class' => 'moduletrackselect', 'data-id' => $cmid ]
-                    );
+            $group[] =& $mform->createElement(
+                'select',
+                'difficultytrack',
+                '',
+                [
+                        get_string('nonetrack', 'block_point_view'),
+                        get_string('greentrack', 'block_point_view'),
+                        get_string('bluetrack', 'block_point_view'),
+                        get_string('redtrack', 'block_point_view'),
+                        get_string('blacktrack', 'block_point_view'),
+                ],
+                [ 'class' => 'moduletrackselect', 'data-id' => $cmid ]
+            );
         }
 
         if (!empty($group)) {
-            $mform->addGroup( $group, 'point_view_for_module', '', '', false );
+            $mform->addGroup($group, 'point_view_for_module', '', '', false);
             $this->add_action_buttons(true, get_string('save'));
         }
     }

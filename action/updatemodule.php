@@ -29,8 +29,10 @@ require_sesskey();
 
 global $DB;
 
-if (optional_param('submitbutton', false, PARAM_RAW) !== false
-        && optional_param('cancel', false, PARAM_RAW) === false) {
+if (
+    optional_param('submitbutton', false, PARAM_RAW) !== false
+    && optional_param('cancel', false, PARAM_RAW) === false
+) {
     $blockinstanceid = required_param('blockinstanceid', PARAM_INT);
 
     $contextid = $DB->get_record('block_instances', [ 'id' => $blockinstanceid ])->parentcontextid;

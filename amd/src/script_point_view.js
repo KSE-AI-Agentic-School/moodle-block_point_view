@@ -29,8 +29,8 @@ define(['jquery', 'core/ajax', 'core/notification'], function($, ajax, notificat
 
         // The following listener is needed for the Tiles course format, where sections are loaded on demand.
         if (document.body.classList.contains('format-tiles')) {
-            MutationObserver = window.MutationObserver || window.WebKitMutationObserver;
-            (new MutationObserver(function(mutations) {
+            var observerClass = window.MutationObserver || window.WebKitMutationObserver;
+            (new observerClass(function(mutations) {
                 mutations.forEach(function(mutation) {
                     mutation.addedNodes.forEach(function(addedNode) {
                         if (addedNode.nodeType === Node.TEXT_NODE) {
